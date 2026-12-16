@@ -44,6 +44,9 @@ export default async function LoginPage() {
         </div>
         <footer>
           مدرسه فاطمیه <span>•</span> هر روز، یک قدم به آینده نزدیک‌تر
+          <p className="designer-credit">
+            طراح سایت: <a href="https://bahrammaghami.com/fa">بهرام مقامی</a>
+          </p>
         </footer>
       </section>
       <aside className="story-panel">
