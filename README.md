@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# سامانه کارنامه مدرسه فاطمیه
 
-## Getting Started
+دو صفحه: `/` برای ورود با کد ملی و `/report` برای کارنامه. ثبت‌نام وجود ندارد.
+رابط فارسی، راست‌به‌چپ و سازگار با موبایل است و چاپ کارنامه از مرورگر پشتیبانی می‌شود.
 
-First, run the development server:
+## راه‌اندازی
 
-```bash
+Node.js 22.12 یا بالاتر (Node 24 توصیه می‌شود).
+در `.env` متغیر `DATABASE_URL` را برابر آدرس اتصال PostgreSQL در Neon قرار دهید؛ SSL اتصال باید فعال باشد.
+اطلاعات اتصال و فایل اکسل دانش‌آموزان را در گیت قرار ندهید.
+
+```sh
+npm install
+npm run db:generate
+npm run db:migrate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## وارد کردن فایل کامل
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+اکسل باید ستون‌های «کد ملی»، «نام و نام خانوادگی» و در صورت نیاز «ردیف» داشته باشد؛ سایر ستون‌ها عنوان درس هستند.
+عنوان‌ها در ۲۰ ردیف اول جست‌وجو می‌شوند. تمام شیت‌های غیرخالی بررسی می‌شوند.
+کد ملی دقیقاً ۱۰ رقم است؛ آزمون رقم کنترل اعمال نمی‌شود. ارقام فارسی و عربی پشتیبانی می‌شوند.
+کد ملی عددی اکسل با صفر به طول ۱۰ می‌رسد؛ بهتر است ستون کد ملی از نوع Text باشد.
+نمره‌ها باید بین ۰ تا ۲۰ و دارای حداکثر دو رقم اعشار باشند. سلول نمره خالی خطا است، نه صفر.
+فرمول اکسل فقط با نتیجه ذخیره‌شده قابل خواندن است؛ برای به‌روزرسانی نتایج، فایل را در Excel محاسبه و ذخیره کنید.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+ابتدا بدون تغییر دیتابیس اعتبارسنجی کنید:
 
-## Learn More
+```sh
+npm run db:seed -- "D:/downloads/students.xlsx" --dry-run
+```
 
-To learn more about Next.js, take a look at the following resources:
+سپس وارد کنید:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```sh
+npm run db:seed -- "D:/downloads/students.xlsx"
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+کل فایل پیش از تغییر بررسی می‌شود؛ ثبت در یک تراکنش است. تکرار اجرا دانش‌آموز تکراری نمی‌سازد و نمرات دانش‌آموزان موجود در فایل را جایگزین می‌کند. دانش‌آموزانی که در فایل نیستند حفظ می‌شوند.
+هیچ داده نمونه‌ای به شکل خودکار ثبت نمی‌شود. میانگین نمایش‌داده‌شده، میانگین ساده است و معدل رسمی با ضریب محسوب نمی‌شود.
 
-## Deploy on Vercel
+## ورود و نشست
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+نشست تصادفی با اعتبار دو ساعت در کوکی HttpOnly و SameSite=Lax نگهداری می‌شود؛ در production کوکی Secure است و HTTPS لازم است. در دیتابیس فقط هش توکن ذخیره می‌شود. خروج نشست را باطل می‌کند. اطلاعات کارنامه فقط با دانش‌آموز مرتبط با نشست در سرور خوانده می‌شود و کد ملی در URL نیست.
+حداکثر ۱۰ تلاش برای هر کد ملی در ۱۵ دقیقه مجاز است. برای محافظت در برابر پیمایش کدهای مختلف، محدودیت IP را در لایه میزبانی/WAF تنظیم کنید.
+ورود فقط با کد ملی مطابق درخواست است؛ دانستن کد ملی امکان مشاهده کارنامه همان فرد را فراهم می‌کند.
+برای نگهداری دوره‌ای، رکوردهای منقضی Session و LoginAttempt قابل حذف هستند.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## بررسی
+
+```sh
+npm test
+npm run lint
+npm run build
+```
+
+Prisma 7 با `prisma.config.ts` و درایور PostgreSQL راه‌اندازی شده است: https://www.prisma.io/docs/orm/v7/prisma-migrate/workflows/seeding

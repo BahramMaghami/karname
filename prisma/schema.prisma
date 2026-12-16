@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Student {
+  id         String    @id @default(cuid())
+  nationalId String    @unique @db.VarChar(10)
+  fullName   String
+  grades     Grade[]
+  sessions   Session[]
+  updatedAt  DateTime  @updatedAt
+}
+
+model Grade {
+  id        String  @id @default(cuid())
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject   String
+  score     Decimal @db.Decimal(4, 2)
+  position  Int
+
+  @@unique([studentId, subject])
+}
+
+model Session {
+  tokenHash String   @id
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model LoginAttempt {
+  key       String   @id
+  count     Int      @default(1)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
