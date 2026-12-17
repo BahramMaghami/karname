@@ -27,7 +27,7 @@ test("imports sample shape, zero grades, decimals and numeric ID with leading ze
  await fixture([[0, 19.25, "دانش‌آموز نمونه", 123456789, 1]], async file => {
   const [student] = await readStudents(file);
   assert.equal(student.nationalId, "0123456789");
-  assert.deepEqual(student.grades.map(g => g.score), [19.25, 0]);
+  assert.deepEqual(student.grades.map(g => g.score), ["19.25", "0"]);
  });
 });
 test("rejects duplicate students before database writes", async () => {
@@ -35,8 +35,15 @@ test("rejects duplicate students before database writes", async () => {
   await assert.rejects(() => readStudents(file), /duplicate student/);
  });
 });
-test("rejects missing and out-of-range grades", async () => {
- for (const bad of [null, 21, -1, "abc", 1.234]) await fixture([[bad, 20, "نمونه", "0123456789", 1]], async file => {
+test("rejects invalid and out-of-range grades", async () => {
+ for (const bad of [21, -1, "abc", 1.234]) await fixture([[bad, 20, "نمونه", "0123456789", 1]], async file => {
   await assert.rejects(() => readStudents(file), /grade must be/);
+ });
+});
+
+test("blank and dash grades import as underscore, zero stays numeric", async () => {
+ for (const blank of [null, "", "  ", "-", "—", "–", "_", " - "]) await fixture([[blank, 0, "نمونه", "0123456789", 1]], async file => {
+ const [student] = await readStudents(file);
+ assert.deepEqual(student.grades.map(g => g.score), ["0", "_"]);
  });
 });

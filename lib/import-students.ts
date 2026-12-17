@@ -3,7 +3,7 @@ import { normalizeDigits, validNationalId } from './numbers'
 export type ImportedStudent = {
   nationalId: string
   fullName: string
-  grades: { subject: string; score: number; position: number }[]
+  grades: { subject: string; score: string; position: number }[]
 }
 const clean = (s: string) =>
   s
@@ -90,6 +90,7 @@ export async function readStudents(file: string): Promise<ImportedStudent[]> {
       seen.add(nationalId)
       const grades = subjects.map(({ col, subject, position }) => {
         const raw = normalizeDigits(text(row.getCell(col))).replace(/٫/g, '.')
+        if (!raw || /^[-_–—−]+$/.test(raw)) return { subject, score: '_', position }
         const score = Number(raw)
         if (
           !raw ||
@@ -101,7 +102,7 @@ export async function readStudents(file: string): Promise<ImportedStudent[]> {
           throw new Error(
             `Sheet ${sheet.name}, row ${r}, column ${col}: grade must be 0–20 (up to 2 decimals)`,
           )
-        return { subject, score, position }
+        return { subject, score: String(score), position }
       })
       students.push({ nationalId, fullName, grades })
     }

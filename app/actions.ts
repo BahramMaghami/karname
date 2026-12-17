@@ -2,9 +2,10 @@
 import { createHash } from 'node:crypto'
 import { redirect } from 'next/navigation'
 import { db } from '@/lib/db'
-import { createSession, deleteSession } from '@/lib/session'
+import { createSession, deleteSession, clearSessionCookie } from '@/lib/session'
 import { normalizeDigits, validNationalId } from '@/lib/numbers'
 export async function login(_previous: { error: string }, form: FormData) {
+  await clearSessionCookie()
   const value = form.get('nationalId')
   const nationalId = typeof value === 'string' ? normalizeDigits(value) : ''
   if (!validNationalId(nationalId))

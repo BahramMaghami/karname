@@ -9,8 +9,9 @@ export default async function ReportPage() {
   const student = await currentStudent()
   if (!student) redirect('/')
   const grades = student.grades
-  const average = grades.length
-    ? grades.reduce((sum, g) => sum + Number(g.score), 0) / grades.length
+  const scoredGrades = grades.filter(g => g.score !== "_")
+  const average = scoredGrades.length
+    ? scoredGrades.reduce((sum, g) => sum + Number(g.score), 0) / scoredGrades.length
     : null
   return (
     <main className="report-shell">
@@ -54,7 +55,7 @@ export default async function ReportPage() {
           <div className="summary-card average">
             <span>میانگین ساده نمرات</span>
             <strong>
-              {average === null ? '—' : faNumber(average)} <small>از ۲۰</small>
+              {average === null ? '_' : faNumber(average)} <small>از ۲۰</small>
             </strong>
           </div>
         </section>
@@ -89,7 +90,7 @@ export default async function ReportPage() {
                       <th scope="row">{grade.subject}</th>
                       <td>
                         <span className="score">
-                          {faNumber(Number(grade.score))}
+                          {grade.score === '_' ? '_' : faNumber(Number(grade.score))}
                         </span>
                       </td>
                       <td className="muted">۲۰</td>
@@ -99,7 +100,7 @@ export default async function ReportPage() {
                 <tfoot>
                   <tr>
                     <td colSpan={2}>میانگین ساده نمرات</td>
-                    <td>{faNumber(average!)}</td>
+                    <td>{average === null ? '_' : faNumber(average)}</td>
                     <td>۲۰</td>
                   </tr>
                 </tfoot>
@@ -126,7 +127,7 @@ export default async function ReportPage() {
         <footer>
           مدرسه فاطمیه <span>•</span> سامانه کارنامه دانش‌آموزی
           <p className="designer-credit">
-            طراح سایت: <a href="https://bahrammaghami.com/fa">بهرام مقامی</a>
+            طراح سایت: <a href="https://bahrammaghami.com/fa">B.M</a>
           </p>
         </footer>
       </div>

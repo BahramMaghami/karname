@@ -21,7 +21,7 @@ model Grade {
   studentId String
   student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
   subject   String
-  score     Decimal @db.Decimal(4, 2)
+  score     String  @db.VarChar(5)
   position  Int
 
   @@unique([studentId, subject])
